@@ -1,0 +1,7 @@
+body main .kuangpage{
+	display: flex;
+	justify-content: center; /* 水平居中 */
+	width: 50%;
+	background-color: #e6e6e6;
+	height: 500px;
+}

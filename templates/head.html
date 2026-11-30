@@ -1,0 +1,105 @@
+
+
+<!-- 修改密码模态框 -->
+<div class="modal fade" id="passwdModal" tabindex="-1" role="dialog" aria-labelledby="passwdModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="passwdModalLabel">修改密码</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+            <label>登录账号： <label name="usssid" id="usssid"></label></label>
+        </div>
+        <div class="form-group">
+            <label>用户名称： <label id="uuuname" name="uuuname"></label></label>
+        </div>
+        <div class="form-group">
+            <label>旧登录密码</label>
+            <input type="password" class="form-control form-control-lg" id="oldpasswd" name="oldpasswd">
+        </div>
+        <div class="form-group">
+            <label>新登录密码</label>
+            <input type="password" class="form-control form-control-lg" id="newpasswd" name="newpasswd">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="updatesave" name="updatesave" onclick="updateuserspasswd()">确认提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="d-flex">
+
+    <nav>
+        <div class="logo">
+            <h4>JJUScan</h4>
+        </div>
+        <ul class="menu">
+             <li><a href="/main/"><i class="iconfont mr-1">&#xe6a2;</i>首页</a> </li>
+             {% set role = session.get('role') %}
+             {% set perms = session.get('perms', []) %}
+
+             {# 管理员显示全部 #}
+             {% if role == '0' %}
+             <li><a href="/info/"><i class="iconfont mr-1">&#xe6e2;</i>设备管理</a> </li>
+             <li><a href="/port/"><i class="iconfont mr-1">&#xe6cc;</i>端口扫描</a> </li>
+             <li><a href="/scangvm/"><i class="iconfont mr-1">&#xe6d3;</i>设备漏洞扫描</a> </li>
+             <li><a href="/scanwebscan/"><i class="iconfont mr-1">&#xe6d4;</i>WEB漏洞扫描</a> </li>
+             <li><a href="/domainpage/"><i class="iconfont mr-1">&#xe6d6;</i>域名解析</a> </li>
+             <li><a href="/dirsearch/"><i class="iconfont mr-1">&#xe6d7;</i>目录查找</a> </li>
+             <li><a href="/middleware/"><i class="iconfont mr-1">&#xe6d9;</i>中间件扫描</a> </li>
+             <li><a href="/logs/"><i class="iconfont mr-1">&#xe6a7;</i>日志管理</a> </li>
+             <li><a href="/users/"><i class="iconfont mr-1">&#xe6e0;</i>用户管理</a> </li>
+             <li><a class="top-menu" href="javascript:;"><i class="iconfont mr-1">&#xe6e4;</i>告警管理
+                <i class="iconfont arrow float-right">&#xe66c;</i>
+                </a>
+                <ul class="sub-menu">
+                <li><a href="/alarminfo/" >告警信息</a></li>
+                <li><a href="/alarmsetting/" >告警设置</a></li>
+                </ul>
+             </li>
+             <li><a href="/console/"><i class="iconfont mr-1">&#xe6d4;</i>系统设置</a> </li>
+             {% else %}
+             {# 普通用户按权限渲染 #}
+             {% if 'info' in perms %}
+             <li><a href="/info/"><i class="iconfont mr-1">&#xe6e2;</i>设备管理</a> </li>
+             {% endif %}
+             {% if 'port' in perms %}
+             <li><a href="/port/"><i class="iconfont mr-1">&#xe6cc;</i>端口扫描</a> </li>
+             {% endif %}
+             {% if 'gvm' in perms %}
+             <li><a href="/scangvm/"><i class="iconfont mr-1">&#xe6d3;</i>设备漏洞扫描</a> </li>
+             {% endif %}
+             {% if 'webscan' in perms %}
+             <li><a href="/scanwebscan/"><i class="iconfont mr-1">&#xe6d4;</i>WEB漏洞扫描</a> </li>
+             {% endif %}
+             {% if 'domain' in perms %}
+             <li><a href="/domainpage/"><i class="iconfont mr-1">&#xe6d6;</i>域名解析</a> </li>
+             {% endif %}
+             {% if 'dirsearch' in perms %}
+             <li><a href="/dirsearch/"><i class="iconfont mr-1">&#xe6d7;</i>目录查找</a> </li>
+             {% endif %}
+             {% if 'middleware' in perms %}
+             <li><a href="/middleware/"><i class="iconfont mr-1">&#xe6d9;</i>中间件扫描</a> </li>
+             {% endif %}
+             {% if 'alarm' in perms %}
+             <li><a class="top-menu" href="javascript:;"><i class="iconfont mr-1">&#xe6e4;</i>告警管理
+                <i class="iconfont arrow float-right">&#xe66c;</i>
+                </a>
+                <ul class="sub-menu">
+                <li><a href="/alarminfo/" >告警信息</a></li>
+                <li><a href="/alarmsetting/" >告警设置</a></li>
+                </ul>
+             </li>
+             {% endif %}
+             {% endif %}
+        </ul> 
+    </nav>
+
+

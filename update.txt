@@ -1,0 +1,3 @@
+use inspection
+db.createCollection('dirsearch')
+db.createCollection('webscan')

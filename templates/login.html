@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>JJUScan</title>
+    <link rel="icon" href="../static/static/favicon.ico">
+    <link rel="stylesheet" href="../static/static/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../static/static/admin/css/login.css">
+    <script src="../static/static/js/vue.min.js"></script>
+    <script src="../static/static/js/jquery-3.3.1.min.js"></script>
+    <script src="../static/static/bootstrap/js/bootstrap.bundle.js"></script>
+    <script src="../static/static/js/mymin.js"></script>
+
+</head>
+<body>
+<div class="login">
+    <form name='login_form' action='/login/' method='POST'> 
+        <h2>用户登录</h2>
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" class="form-control form-control-lg" id="username" name="username">
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" class="form-control form-control-lg" id="password" name="password">
+        </div>
+        <div class="form-group form-check">
+            <input type="checkbox" class="form-check-input" id="exampleCheck1" name="exampleCheck1" value="1">
+            <label class="form-check-label" for="exampleCheck1">记住密码</label>
+        </div>
+
+        <button type="submit"  class="btn btn-primary btn-lg  btn-block">
+            <span v-show="loading" ></span>
+            立即登录
+        </button>
+        <button type="button" class="btn btn-link btn-block mt-3" data-toggle="modal" data-target="#regModal">没有账号？点击注册</button>
+    </form>
+</div>
+
+<!-- 注册用户模态框 -->
+<div class="modal fade" id="regModal" tabindex="-1" role="dialog" aria-labelledby="regModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="regModalLabel">注册账号</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+            <label>登录账号（请勿输入特殊字符）</label>
+            <input type="text" class="form-control form-control-lg" id="reg_username" name="reg_username">
+        </div>
+        <div class="form-group">
+            <label>登录密码（≥8位，含大写/小写/数字/特殊符号）</label>
+            <input type="password" class="form-control form-control-lg" id="reg_password" name="reg_password">
+        </div>
+        <div class="form-group">
+            <label>用户名称</label>
+            <input type="text" class="form-control form-control-lg" id="reg_uname" name="reg_uname">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="reg_save" name="reg_save" onclick="register_user()">确认注册</button>
+      </div>
+    </div>
+  </div>
+ </div>
+
+<span id="login-data"
+      data-opention="{{ opention | default(0) }}"
+      data-login-success="{{ 1 if login_success else 0 }}"
+      data-success-redirect="{{ success_redirect or '/' }}"
+      style="display:none;"></span>
+
+<script>
+
+var loginDataEl = document.getElementById('login-data');
+var opention = Number((loginDataEl && loginDataEl.dataset.opention) || 0);
+var loginSuccess = Number((loginDataEl && loginDataEl.dataset.loginSuccess) || 0) === 1;
+var successRedirect = (loginDataEl && loginDataEl.dataset.successRedirect) || '/';
+
+if (opention === 1){
+    alert('用户名或密码不能为空');
+} else if (opention === 2){
+    alert('用户名或密码有误，请重新输入');
+} else if (loginSuccess) {
+    var successMsg = document.createElement('div');
+    successMsg.className = 'alert alert-success text-center';
+    successMsg.innerText = '登录成功，正在跳转系统首页...';
+    document.body.appendChild(successMsg);
+    setTimeout(function () {
+        window.location.href = successRedirect;
+    }, 1200);
+}
+
+
+function validatePasswordComplexity(password) {
+    if (!password || password.length < 8) {
+        return '登录密码长度低于8位，请重新输入！';
+    }
+    if (!/[A-Z]/.test(password)) {
+        return '登录密码需包含至少一个大写字母(A-Z)，请重新输入！';
+    }
+    if (!/[a-z]/.test(password)) {
+        return '登录密码需包含至少一个小写字母(a-z)，请重新输入！';
+    }
+    if (!/[0-9]/.test(password)) {
+        return '登录密码需包含至少一个数字(0-9)，请重新输入！';
+    }
+    if (!/[!@#$%^&*()_+\-=\[\]{}|;':",.\/<>?]/.test(password)) {
+        return '登录密码需包含至少一个特殊符号(!@#$%^&*()_+-=[]{}|;\':",./<>?)，请重新输入！';
+    }
+    return '';
+}
+
+// 注册提交
+function register_user(){
+    var username = $("#reg_username").val();
+    var password = $("#reg_password").val();
+    var uname = $("#reg_uname").val();
+
+    var errMsg = validatePasswordComplexity(password);
+    if (errMsg) {
+        alert(errMsg);
+        return;
+    }
+
+    $.ajax({
+        type:"post",
+        url: "/register/",
+        data:{
+            "username": username,
+            "password": password,
+            "uname": uname
+        },
+        cache : true,
+        async : true,
+        success: function (data){
+            alert(data);
+            if (data == '保存成功'){
+                // 将注册信息带入登录表单，便于直接登录
+                $("#username").val(username);
+                $("#password").val(password);
+                $('#regModal').modal('hide');
+            }
+        },
+        error:function (XMLHttpRequest, textStatus, errorThrown){
+            alert("操作失败了，请尝试重新保存或联系管理员！");
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>

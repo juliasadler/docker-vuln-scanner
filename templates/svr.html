@@ -1,0 +1,852 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>JJUScan</title>
+    <link rel="icon" href="../static/static/favicon.ico">
+    <link rel="stylesheet" href="../static/static/bootstrap/css/bootstrap.min.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/index.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/main.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/html.css" >
+    <script src="../static/static/js/vue.min.js"></script>
+    <script src="../static/static/js/jquery-3.3.1.min.js" ></script>
+    <script src="../static/static/bootstrap/js/bootstrap.bundle.js" ></script>
+    <script src="../static/static/admin/js/script.js" ></script>
+    <script type="text/javascript" src="../static/static/echarts/echarts.min.js"></script>
+    <script src="../static/static/js/mymin.js"></script>
+    <script>
+        $(function () {
+            let hrefArr = window.location.href.split('/');
+            let name = hrefArr[hrefArr.length-2];
+            $(".menu a[href='/"+name+"/']").addClass('active');
+        })
+    </script>
+    <style>
+        table,table tr th, table tr td { 
+            border:1px solid #ccc;
+        }
+        table{ 
+            width: 400px;
+            border-collapse: collapse;
+        } 
+        tr:hover{
+            background-color: #EEEBEA;
+        }  
+    </style>
+</head>
+<body>
+
+{% include 'head.html' %}
+
+    <main>
+        <header>
+            <a class="text-info font-weight-bold">漏洞扫描评估报告</a>
+            <div class="dropdown float-right">
+                <button class="btn  btn-sm  dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <svg width="20" height="1em" viewBox="0 0 16 16" class="bi bi-emoji-smile-fill rounded-circle" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM7 6.5C7 7.328 6.552 8 6 8s-1-.672-1-1.5S5.448 5 6 5s1 .672 1 1.5zM4.285 9.567a.5.5 0 0 1 .683.183A3.498 3.498 0 0 0 8 11.5a3.498 3.498 0 0 0 3.032-1.75.5.5 0 1 1 .866.5A4.498 4.498 0 0 1 8 12.5a4.498 4.498 0 0 1-3.898-2.25.5.5 0 0 1 .183-.683zM10 8c.552 0 1-.672 1-1.5S10.552 5 10 5s-1 .672-1 1.5S9.448 8 10 8z"/>
+                    </svg>
+                    <!--可以使用图片,大小20,class='rounded-circle'-->
+                    {{ usname }}
+                </button>
+
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenu2">
+                    <a class="dropdown-item" href="#" id="passwdmodel" data-toggle="modal" data-target="#passwdModal" onclick="getname()">修改密码</a>
+                    <a class="dropdown-item" href="#" onclick="SessionLogout()">退出登录</a>
+                </div>
+            </div>
+        </header>
+
+        <div id="body">
+            
+
+<main>
+    <div class="main">
+    <div class="form-box">
+        <div class="row">
+            <div class="col-7">
+        <p>本次任务包括 漏洞扫描 ，扫描了 {{ db_all|length }} 台主机。</p>
+        <table class="table table-bordered table-hover table-condensed" id="randomTable">
+            <thead>
+            <tr class="bg-info text-white">
+                <th>设备名</th>
+                <th>ip地址</th>
+                <th>严重</th>
+                <th>高级</th>
+                <th>中级</th>
+                <th>低级</th>
+                <th>信息</th>
+                <th>总计</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for i in db_all %}
+                <tr>
+                    <td>{{ i.name }}</td>
+                    <td>{{ i.address }}</td>
+                    <td>{{ i.yz }}</td>
+                    <td>{{ i.gj }}</td>
+                    <td>{{ i.zj }}</td>
+                    <td>{{ i.dj }}</td>
+                    <td>{{ i.xx }}</td>
+                    <td>{{ i.all }}</td>
+
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div id="main3" style="width: 800px;height:500px;margin: 0 auto;"></div>
+        <div>
+            {% for i in db_all %}
+                {% if  i.gj  == 0 %}
+                    <div>
+                        <h3> 扫描主机：{{ i.address }} </h3>
+                        <h4>设备基本信息</h4>
+                        <p>当前设备IP地址是：{{ i.address }}，系统类型是， Linux 3.2 - 4.6，本次扫描无漏洞</p>
+
+                    </div>
+                {% else %}
+                    <div>
+                        <h3> 扫描主机：{{ i.address }} </h3>
+                        <h4>设备基本信息</h4>
+                        <p>当前设备IP地址是：{{ i.address }}，名称是：{{ i.name }}，系统类型是，Linux，扫描过程中该设备共发现 {{ i.yz }} 个高危漏洞风险项，具体如下：</p>
+                        <h4>漏洞详情</h4>
+                        <pre class="ansi2html-content">
+
+<span class="ansi1 ansi33">Note: </span><span class="ansi1 ansi37">Cancelling the program can leave temporary files behind</span>
+- Detecting OS...  [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking profiles... [ <span class="ansi1 ansi32">DONE</span> ]
+
+  ---------------------------------------------------
+  Program version:           3.0.7
+  Operating system:          Linux
+  Operating system name:     CentOS Linux
+  Operating system version:  7
+  Kernel version:            3.10.0
+  Hardware platform:         x86_64
+  Hostname:                  Server-f720e680-2c58-4d88-9e56-5f9bcd3163f1
+  ---------------------------------------------------
+  Report version:            1.0
+  Plugin directory:          ./plugins
+  ---------------------------------------------------
+  Auditor:                   [Not Specified]
+  Language:                  en
+  Test category:             all
+  Test group:                all
+  ---------------------------------------------------
+- Program update status...  [ <span class="ansi1 ansi33">SKIPPED</span> ]
+
+[+] <span class="ansi1 ansi33">System tools</span>
+------------------------------------
+- Scanning available tools...
+- Checking system binaries...
+
+[+] <span class="ansi1 ansi35">Plugins (phase 1)</span>
+------------------------------------
+Note: plugins have more extensive tests and may take several minutes to complete
+
+- Plugins enabled [ <span class="ansi1 ansi37">NONE</span> ]
+
+[+] <span class="ansi1 ansi33">Boot and services</span>
+------------------------------------
+- Service Manager [ <span class="ansi1 ansi32">systemd</span> ]
+- Checking UEFI boot [ <span class="ansi1 ansi37">DISABLED</span> ]
+- Checking presence GRUB2 [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking for password protection [ <span class="ansi1 ansi32">OK</span> ]
+- Check running services (systemctl) [ <span class="ansi1 ansi32">DONE</span> ]
+Result: found 23 running services
+- Check enabled services at boot (systemctl) [ <span class="ansi1 ansi32">DONE</span> ]
+Result: found 37 enabled services
+- Check startup files (permissions) [ <span class="ansi1 ansi32">OK</span> ]
+
+[+] <span class="ansi1 ansi33">Kernel</span>
+------------------------------------
+- Checking default runlevel [ <span class="ansi1 ansi32">runlevel 3</span> ]
+- Checking CPU support (NX/PAE)
+CPU support: PAE and/or NoeXecute supported [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking kernel version and release [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking kernel type [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking loaded kernel modules [ <span class="ansi1 ansi32">DONE</span> ]
+Found 72 active modules
+- Checking Linux kernel configuration file [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking default I/O kernel scheduler [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking core dumps configuration
+- configuration in systemd conf files [ <span class="ansi1 ansi37">DEFAULT</span> ]
+- configuration in etc/profile [ <span class="ansi1 ansi37">DEFAULT</span> ]
+- 'hard' configuration in security/limits.conf [ <span class="ansi1 ansi31">ENABLED</span> ]
+- 'soft' configuration in security/limits.conf [ <span class="ansi1 ansi31">ENABLED</span> ]
+- Checking setuid core dumps configuration [ <span class="ansi1 ansi32">DISABLED</span> ]
+- Check if reboot is needed [ <span class="ansi1 ansi32">NO</span> ]
+
+[+] <span class="ansi1 ansi33">Memory and Processes</span>
+------------------------------------
+- Checking /proc/meminfo [ <span class="ansi1 ansi32">FOUND</span> ]
+- Searching for dead/zombie processes [ <span class="ansi1 ansi32">NOT FOUND</span> ]
+- Searching for IO waiting processes [ <span class="ansi1 ansi32">NOT FOUND</span> ]
+- Search prelink tooling [ <span class="ansi1 ansi32">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Users, Groups and Authentication</span>
+------------------------------------
+- Administrator accounts [ <span class="ansi1 ansi32">OK</span> ]
+- Unique UIDs [ <span class="ansi1 ansi32">OK</span> ]
+- Consistency of group files (grpck) [ <span class="ansi1 ansi32">OK</span> ]
+- Unique group IDs [ <span class="ansi1 ansi32">OK</span> ]
+- Unique group names [ <span class="ansi1 ansi32">OK</span> ]
+- Password file consistency [ <span class="ansi1 ansi32">OK</span> ]
+- Password hashing methods [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Checking password hashing rounds [ <span class="ansi1 ansi33">DISABLED</span> ]
+- Query system users (non daemons) [ <span class="ansi1 ansi32">DONE</span> ]
+- NIS+ authentication support [ <span class="ansi1 ansi37">NOT ENABLED</span> ]
+- NIS authentication support [ <span class="ansi1 ansi37">NOT ENABLED</span> ]
+- Sudoers file(s) [ <span class="ansi1 ansi32">FOUND</span> ]
+- Permissions for directory: /etc/sudoers.d [ <span class="ansi1 ansi32">OK</span> ]
+- Permissions for: /etc/sudoers [ <span class="ansi1 ansi32">OK</span> ]
+- PAM password strength tools [ <span class="ansi1 ansi32">OK</span> ]
+- PAM configuration file (pam.conf) [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- PAM configuration files (pam.d) [ <span class="ansi1 ansi32">FOUND</span> ]
+- PAM modules [ <span class="ansi1 ansi32">FOUND</span> ]
+- LDAP module in PAM [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Accounts without expire date [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Accounts without password [ <span class="ansi1 ansi32">OK</span> ]
+- Locked accounts [ <span class="ansi1 ansi32">OK</span> ]
+- Checking user password aging (minimum) [ <span class="ansi1 ansi33">DISABLED</span> ]
+- User password aging (maximum) [ <span class="ansi1 ansi33">DISABLED</span> ]
+- Checking expired passwords [ <span class="ansi1 ansi32">OK</span> ]
+- Checking Linux single user mode authentication [ <span class="ansi1 ansi32">OK</span> ]
+- Determining default umask
+- umask (/etc/profile and /etc/profile.d) [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- umask (/etc/login.defs) [ <span class="ansi1 ansi32">OK</span> ]
+- umask (/etc/init.d/functions) [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- LDAP authentication support [ <span class="ansi1 ansi37">NOT ENABLED</span> ]
+- Logging failed login attempts [ <span class="ansi1 ansi33">DISABLED</span> ]
+
+[+] <span class="ansi1 ansi33">Shells</span>
+------------------------------------
+- Checking shells from /etc/shells
+Result: found 4 shells (valid shells: 4).
+- Session timeout settings/tools [ <span class="ansi1 ansi33">NONE</span> ]
+- Checking default umask values
+- Checking default umask in /etc/bashrc [ <span class="ansi1 ansi33">WEAK</span> ]
+- Checking default umask in /etc/csh.cshrc [ <span class="ansi1 ansi33">WEAK</span> ]
+- Checking default umask in /etc/profile [ <span class="ansi1 ansi33">WEAK</span> ]
+
+[+] <span class="ansi1 ansi33">File systems</span>
+------------------------------------
+- Checking mount points
+- Checking /home mount point [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Checking /tmp mount point [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Checking /var mount point [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Query swap partitions (fstab) [ <span class="ansi1 ansi33">NONE</span> ]
+- Testing swap partitions [ <span class="ansi1 ansi32">OK</span> ]
+- Testing /proc mount (hidepid) [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Checking for old files in /tmp [ <span class="ansi1 ansi32">OK</span> ]
+- Checking /tmp sticky bit [ <span class="ansi1 ansi32">OK</span> ]
+- Checking /var/tmp sticky bit [ <span class="ansi1 ansi32">OK</span> ]
+- ACL support root file system [ <span class="ansi1 ansi32">ENABLED</span> ]
+- Mount options of / [ <span class="ansi1 ansi32">OK</span> ]
+- Mount options of /dev [ <span class="ansi1 ansi33">PARTIALLY HARDENED</span> ]
+- Mount options of /dev/shm [ <span class="ansi1 ansi33">PARTIALLY HARDENED</span> ]
+- Mount options of /run [ <span class="ansi1 ansi32">HARDENED</span> ]
+- Total without nodev:11 noexec:13 nosuid:9 ro or noexec (W^X): 13 of total 32
+- Disable kernel support of some filesystems
+
+[+] <span class="ansi1 ansi33">USB Devices</span>
+------------------------------------
+- Checking usb-storage driver (modprobe config) [ <span class="ansi1 ansi37">NOT DISABLED</span> ]
+- Checking USB devices authorization [ <span class="ansi1 ansi33">ENABLED</span> ]
+- Checking USBGuard [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Storage</span>
+------------------------------------
+- Checking firewire ohci driver (modprobe config) [ <span class="ansi1 ansi37">NOT DISABLED</span> ]
+
+[+] <span class="ansi1 ansi33">NFS</span>
+------------------------------------
+- Check running NFS daemon [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Name services</span>
+------------------------------------
+- Checking search domains [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking /etc/resolv.conf options [ <span class="ansi1 ansi32">FOUND</span> ]
+- Searching DNS domain name [ <span class="ansi1 ansi33">UNKNOWN</span> ]
+- Checking /etc/hosts
+- Duplicate entries in hosts file [ <span class="ansi1 ansi32">NONE</span> ]
+- Presence of configured hostname in /etc/hosts [ <span class="ansi1 ansi32">FOUND</span> ]
+- Hostname mapped to localhost [ <span class="ansi1 ansi32">NOT FOUND</span> ]
+- Localhost mapping to IP address [ <span class="ansi1 ansi32">OK</span> ]
+
+[+] <span class="ansi1 ansi33">Ports and packages</span>
+------------------------------------
+- Searching package managers
+- Searching RPM package manager [ <span class="ansi1 ansi32">FOUND</span> ]
+- Querying RPM package manager
+- YUM package management consistency [ <span class="ansi1 ansi32">OK</span> ]
+- yum-utils package not installed [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Checking missing security packages [ <span class="ansi1 ansi32">OK</span> ]
+- Checking GPG checks (yum.conf) [ <span class="ansi1 ansi32">OK</span> ]
+- Checking package audit tool [ <span class="ansi1 ansi32">INSTALLED</span> ]
+Found: yum-security
+- Toolkit for automatic upgrades [ <span class="ansi1 ansi33">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Networking</span>
+------------------------------------
+- Checking IPv6 configuration [ <span class="ansi1 ansi37">ENABLED</span> ]
+Configuration method [ <span class="ansi1 ansi37">AUTO</span> ]
+IPv6 only [ <span class="ansi1 ansi37">NO</span> ]
+- Checking configured nameservers
+- Testing nameservers
+Nameserver: 100.125.1.250 [ <span class="ansi1 ansi33">SKIPPED</span> ]
+Nameserver: 100.125.129.250 [ <span class="ansi1 ansi33">SKIPPED</span> ]
+- Minimal of 2 responsive nameservers [ <span class="ansi1 ansi33">SKIPPED</span> ]
+- Checking default gateway [ <span class="ansi1 ansi32">DONE</span> ]
+- Getting listening ports (TCP/UDP) [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking promiscuous interfaces [ <span class="ansi1 ansi32">OK</span> ]
+- Checking waiting connections [ <span class="ansi1 ansi32">OK</span> ]
+- Checking status DHCP client [ <span class="ansi1 ansi37">RUNNING</span> ]
+- Checking for ARP monitoring software [ <span class="ansi1 ansi33">NOT FOUND</span> ]
+- Uncommon network protocols [ <span class="ansi1 ansi33">0</span> ]
+
+[+] <span class="ansi1 ansi33">Printers and Spools</span>
+------------------------------------
+- Checking cups daemon [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking lp daemon [ <span class="ansi1 ansi37">NOT RUNNING</span> ]
+
+[+] <span class="ansi1 ansi33">Software: e-mail and messaging</span>
+------------------------------------
+- Postfix status [ <span class="ansi1 ansi32">RUNNING</span> ]
+- Postfix configuration [ <span class="ansi1 ansi32">FOUND</span> ]
+- Postfix banner [ <span class="ansi1 ansi31">WARNING</span> ]
+
+[+] <span class="ansi1 ansi33">Software: firewalls</span>
+------------------------------------
+- Checking iptables kernel module [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking iptables policies of chains [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking chain INPUT (table:
+filter, policy ACCEPT) [ <span class="ansi1 ansi33">ACCEPT</span> ]
+- Checking for empty ruleset [ <span class="ansi1 ansi32">OK</span> ]
+- Checking for unused rules [ <span class="ansi1 ansi33">FOUND</span> ]
+- Checking host based firewall [ <span class="ansi1 ansi32">ACTIVE</span> ]
+
+[+] <span class="ansi1 ansi33">Software: webserver</span>
+------------------------------------
+- Checking Apache [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking nginx [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">SSH Support</span>
+------------------------------------
+- Checking running SSH daemon [ <span class="ansi1 ansi32">FOUND</span> ]
+- Searching SSH configuration [ <span class="ansi1 ansi32">FOUND</span> ]
+- OpenSSH option: AllowTcpForwarding [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: ClientAliveCountMax [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: ClientAliveInterval [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: Compression [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: FingerprintHash [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: GatewayPorts [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: IgnoreRhosts [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: LoginGraceTime [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: LogLevel [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: MaxAuthTries [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: MaxSessions [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: PermitRootLogin [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: PermitUserEnvironment [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: PermitTunnel [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: Port [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: PrintLastLog [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: StrictModes [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: TCPKeepAlive [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: UseDNS [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: X11Forwarding [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: AllowAgentForwarding [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- OpenSSH option: UsePrivilegeSeparation [ <span class="ansi1 ansi32">OK</span> ]
+- OpenSSH option: AllowUsers [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- OpenSSH option: AllowGroups [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">SNMP Support</span>
+------------------------------------
+- Checking running SNMP daemon [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Databases</span>
+------------------------------------
+- MongoDB status [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking MongoDB authorization [ <span class="ansi1 ansi31">DISABLED</span> ]
+
+[+] <span class="ansi1 ansi33">LDAP Services</span>
+------------------------------------
+- Checking OpenLDAP instance [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">PHP</span>
+------------------------------------
+- Checking PHP [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Squid Support</span>
+------------------------------------
+- Checking running Squid daemon [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Logging and files</span>
+------------------------------------
+- Checking for a running log daemon [ <span class="ansi1 ansi32">OK</span> ]
+- Checking Syslog-NG status [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking systemd journal status [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking Metalog status [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking RSyslog status [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking RFC 3195 daemon status [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking minilogd instances [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking logrotate presence [ <span class="ansi1 ansi32">OK</span> ]
+- Checking remote logging [ <span class="ansi1 ansi33">NOT ENABLED</span> ]
+- Checking log directories (static list) [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking open log files [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking deleted files in use [ <span class="ansi1 ansi32">DONE</span> ]
+
+[+] <span class="ansi1 ansi33">Insecure services</span>
+------------------------------------
+- Installed inetd package [ <span class="ansi1 ansi32">NOT FOUND</span> ]
+- Installed xinetd package [ <span class="ansi1 ansi33">FOUND</span> ]
+- xinetd status [ <span class="ansi1 ansi32">ACTIVE</span> ]
+- Configuration file (xinetd.conf) [ <span class="ansi1 ansi37">FOUND</span> ]
+- Checking xinetd (insecure services) [ <span class="ansi1 ansi32">OK</span> ]
+- Checking tcp_wrappers installation [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Installed rsh client package [ <span class="ansi1 ansi32">OK</span> ]
+- Installed rsh server package [ <span class="ansi1 ansi32">OK</span> ]
+- Installed telnet client package [ <span class="ansi1 ansi32">OK</span> ]
+- Installed telnet server package [ <span class="ansi1 ansi32">NOT FOUND</span> ]
+- Checking NIS client installation [ <span class="ansi1 ansi32">OK</span> ]
+- Checking NIS server installation [ <span class="ansi1 ansi32">OK</span> ]
+- Checking TFTP client installation [ <span class="ansi1 ansi32">OK</span> ]
+- Checking TFTP server installation [ <span class="ansi1 ansi32">OK</span> ]
+
+[+] <span class="ansi1 ansi33">Banners and identification</span>
+------------------------------------
+- /etc/issue [ <span class="ansi1 ansi32">FOUND</span> ]
+- /etc/issue contents [ <span class="ansi1 ansi33">WEAK</span> ]
+- /etc/issue.net [ <span class="ansi1 ansi32">FOUND</span> ]
+- /etc/issue.net contents [ <span class="ansi1 ansi33">WEAK</span> ]
+
+[+] <span class="ansi1 ansi33">Scheduled tasks</span>
+------------------------------------
+- Checking crontab and cronjob files [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking atd status [ <span class="ansi1 ansi32">RUNNING</span> ]
+- Checking at users [ <span class="ansi1 ansi32">DONE</span> ]
+- Checking at jobs [ <span class="ansi1 ansi32">NONE</span> ]
+
+[+] <span class="ansi1 ansi33">Accounting</span>
+------------------------------------
+- Checking accounting information [ <span class="ansi1 ansi33">NOT FOUND</span> ]
+- Checking sysstat accounting data [ <span class="ansi1 ansi33">NOT FOUND</span> ]
+- Checking auditd [ <span class="ansi1 ansi32">ENABLED</span> ]
+- Checking audit rules [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+- Checking audit configuration file [ <span class="ansi1 ansi32">OK</span> ]
+- Checking auditd log file [ <span class="ansi1 ansi32">FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Time and Synchronization</span>
+------------------------------------
+- NTP daemon found: chronyd [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking for a running NTP daemon or client [ <span class="ansi1 ansi32">OK</span> ]
+
+[+] <span class="ansi1 ansi33">Cryptography</span>
+------------------------------------
+- Checking for expired SSL certificates [0/4] [ <span class="ansi1 ansi32">NONE</span> ]
+- Kernel entropy is sufficient [ <span class="ansi1 ansi33">NO</span> ]
+- HW RNG &amp; rngd [ <span class="ansi1 ansi33">NO</span> ]
+- SW prng [ <span class="ansi1 ansi33">NO</span> ]
+- MOR variable not found [ <span class="ansi1 ansi37">WEAK</span> ]
+
+[+] <span class="ansi1 ansi33">Virtualization</span>
+------------------------------------
+
+[+] <span class="ansi1 ansi33">Containers</span>
+------------------------------------
+- Docker
+- Docker daemon [ <span class="ansi1 ansi32">RUNNING</span> ]
+- Docker info output (warnings) [ <span class="ansi1 ansi32">NONE</span> ]
+- Containers
+- Total containers [ <span class="ansi1 ansi37">5</span> ]
+- Running containers [ <span class="ansi1 ansi32">2</span> ]
+- Unused containers [ <span class="ansi1 ansi33">3</span> ]
+- File permissions [ <span class="ansi1 ansi32">OK</span> ]
+
+[+] <span class="ansi1 ansi33">Security frameworks</span>
+------------------------------------
+- Checking presence AppArmor [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking presence SELinux [ <span class="ansi1 ansi32">FOUND</span> ]
+- Checking SELinux status [ <span class="ansi1 ansi33">DISABLED</span> ]
+- Checking presence TOMOYO Linux [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking presence grsecurity [ <span class="ansi1 ansi37">NOT FOUND</span> ]
+- Checking for implemented MAC framework [ <span class="ansi1 ansi33">NONE</span> ]
+
+[+] <span class="ansi1 ansi33">Software: file integrity</span>
+------------------------------------
+- Checking file integrity tools
+- Checking presence integrity tool [ <span class="ansi1 ansi33">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Software: System tooling</span>
+------------------------------------
+- Checking automation tooling
+- Automation tooling [ <span class="ansi1 ansi33">NOT FOUND</span> ]
+- Checking for IDS/IPS tooling [ <span class="ansi1 ansi33">NONE</span> ]
+
+[+] <span class="ansi1 ansi33">Software: Malware</span>
+------------------------------------
+- Malware software components [ <span class="ansi1 ansi33">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">File Permissions</span>
+------------------------------------
+- Starting file permissions check
+File: /boot/grub2/grub.cfg [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+File: /etc/at.deny [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+File: /etc/cron.deny [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/crontab [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+File: /etc/group [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/group- [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/hosts.allow [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/hosts.deny [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/issue [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/issue.net [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/motd [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/passwd [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/passwd- [ <span class="ansi1 ansi32">OK</span> ]
+File: /etc/ssh/sshd_config [ <span class="ansi1 ansi32">OK</span> ]
+Directory: /root/.ssh [ <span class="ansi1 ansi32">OK</span> ]
+Directory: /etc/cron.d [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+Directory: /etc/cron.daily [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+Directory: /etc/cron.hourly [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+Directory: /etc/cron.weekly [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+Directory: /etc/cron.monthly [ <span class="ansi1 ansi33">SUGGESTION</span> ]
+
+[+] <span class="ansi1 ansi33">Home directories</span>
+------------------------------------
+- Permissions of home directories [ <span class="ansi1 ansi32">OK</span> ]
+- Ownership of home directories [ <span class="ansi1 ansi32">OK</span> ]
+- Checking shell history files [ <span class="ansi1 ansi32">OK</span> ]
+
+[+] <span class="ansi1 ansi33">Kernel Hardening</span>
+------------------------------------
+- Comparing sysctl key pairs with scan profile
+- fs.protected_hardlinks (exp: 1) [ <span class="ansi1 ansi32">OK</span> ]
+- fs.protected_symlinks (exp: 1) [ <span class="ansi1 ansi32">OK</span> ]
+- fs.suid_dumpable (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- kernel.core_uses_pid (exp: 1) [ <span class="ansi1 ansi32">OK</span> ]
+- kernel.ctrl-alt-del (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- kernel.dmesg_restrict (exp: 1) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- kernel.kptr_restrict (exp: 2) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- kernel.modules_disabled (exp: 1) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- kernel.perf_event_paranoid (exp: 3) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- kernel.randomize_va_space (exp: 2) [ <span class="ansi1 ansi32">OK</span> ]
+- kernel.sysrq (exp: 0) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- kernel.yama.ptrace_scope (exp: 1 2 3) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.core.bpf_jit_harden (exp: 2) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv4.conf.all.accept_redirects (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.conf.all.accept_source_route (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.conf.all.bootp_relay (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.conf.all.forwarding (exp: 0) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv4.conf.all.log_martians (exp: 1) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv4.conf.all.mc_forwarding (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.conf.all.proxy_arp (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.conf.all.rp_filter (exp: 1) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.conf.all.send_redirects (exp: 0) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv4.conf.default.accept_redirects (exp: 0) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv4.conf.default.accept_source_route (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.conf.default.log_martians (exp: 1) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv4.icmp_echo_ignore_broadcasts (exp: 1) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.icmp_ignore_bogus_error_responses (exp: 1) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.tcp_syncookies (exp: 1) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv4.tcp_timestamps (exp: 0 1) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv6.conf.all.accept_redirects (exp: 0) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv6.conf.all.accept_source_route (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+- net.ipv6.conf.default.accept_redirects (exp: 0) [ <span class="ansi1 ansi31">DIFFERENT</span> ]
+- net.ipv6.conf.default.accept_source_route (exp: 0) [ <span class="ansi1 ansi32">OK</span> ]
+
+[+] <span class="ansi1 ansi33">Hardening</span>
+------------------------------------
+- Installed compiler(s) [ <span class="ansi1 ansi31">FOUND</span> ]
+- Installed malware scanner [ <span class="ansi1 ansi31">NOT FOUND</span> ]
+- Non-native binary formats [ <span class="ansi1 ansi32">NOT FOUND</span> ]
+
+[+] <span class="ansi1 ansi33">Custom tests</span>
+------------------------------------
+- Running custom tests...  [ <span class="ansi1 ansi37">NONE</span> ]
+
+[+] <span class="ansi1 ansi35">Plugins (phase 2)</span>
+------------------------------------
+
+================================================================================
+
+  -[ <span class="ansi1 ansi37">Results</span> ]-
+
+  <span class="ansi1 ansi31">Warnings</span> (2):
+  <span class="ansi1 ansi37">----------------------------</span>
+  <span class="ansi1 ansi31">!</span> Found some information disclosure in SMTP banner (OS or software name) [MAIL-8818]
+      <a href="https://cisofy.com/lynis/controls/MAIL-8818/">https://cisofy.com/lynis/controls/MAIL-8818/</a>
+
+  <span class="ansi1 ansi31">!</span> MongoDB instance allows any user to access databases [DBS-1820]
+      <a href="https://cisofy.com/lynis/controls/DBS-1820/">https://cisofy.com/lynis/controls/DBS-1820/</a>
+
+  <span class="ansi1 ansi33">Suggestions</span> (46):
+  <span class="ansi1 ansi37">----------------------------</span>
+  <span class="ansi1 ansi33">*</span> If not required, consider explicit disabling of core dump in /etc/security/limits.conf file [KRNL-5820]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/KRNL-5820/">https://cisofy.com/lynis/controls/KRNL-5820/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Check PAM configuration, add rounds if applicable and expire passwords to encrypt with new values [AUTH-9229]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/AUTH-9229/">https://cisofy.com/lynis/controls/AUTH-9229/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Configure password hashing rounds in /etc/login.defs [AUTH-9230]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/AUTH-9230/">https://cisofy.com/lynis/controls/AUTH-9230/</a></span>
+
+  <span class="ansi1 ansi33">*</span> When possible set expire dates for all password protected accounts [AUTH-9282]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/AUTH-9282/">https://cisofy.com/lynis/controls/AUTH-9282/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Configure minimum password age in /etc/login.defs [AUTH-9286]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/AUTH-9286/">https://cisofy.com/lynis/controls/AUTH-9286/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Configure maximum password age in /etc/login.defs [AUTH-9286]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/AUTH-9286/">https://cisofy.com/lynis/controls/AUTH-9286/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Default umask in /etc/profile or /etc/profile.d/custom.sh could be more strict (e.g. 027) [AUTH-9328]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/AUTH-9328/">https://cisofy.com/lynis/controls/AUTH-9328/</a></span>
+
+  <span class="ansi1 ansi33">*</span> To decrease the impact of a full /home file system, place /home on a separate partition [FILE-6310]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/FILE-6310/">https://cisofy.com/lynis/controls/FILE-6310/</a></span>
+
+  <span class="ansi1 ansi33">*</span> To decrease the impact of a full /tmp file system, place /tmp on a separate partition [FILE-6310]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/FILE-6310/">https://cisofy.com/lynis/controls/FILE-6310/</a></span>
+
+  <span class="ansi1 ansi33">*</span> To decrease the impact of a full /var file system, place /var on a separate partition [FILE-6310]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/FILE-6310/">https://cisofy.com/lynis/controls/FILE-6310/</a></span>
+
+  <span class="ansi1 ansi33">*</span> vm.swappiness set to: 0. Consider setting value to minimum of 1 for minimizing swappiness, but not quite disabling it. Will prevent OOM killer from killing processes when running out of physical memory. [FILE-6394]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/FILE-6394/">https://cisofy.com/lynis/controls/FILE-6394/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Disable drivers like USB storage when not used, to prevent unauthorized storage or data theft [USB-1000]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/USB-1000/">https://cisofy.com/lynis/controls/USB-1000/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Disable drivers like firewire storage when not used, to prevent unauthorized storage or data theft [STRG-1846]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/STRG-1846/">https://cisofy.com/lynis/controls/STRG-1846/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Check DNS configuration for the dns domain name [NAME-4028]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/NAME-4028/">https://cisofy.com/lynis/controls/NAME-4028/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Install package 'yum-utils' for better consistency checking of the package database [PKGS-7384]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/PKGS-7384/">https://cisofy.com/lynis/controls/PKGS-7384/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider using a tool to automatically apply upgrades [PKGS-7420]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/PKGS-7420/">https://cisofy.com/lynis/controls/PKGS-7420/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Determine if protocol 'dccp' is really needed on this system [NETW-3200]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/NETW-3200/">https://cisofy.com/lynis/controls/NETW-3200/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Determine if protocol 'sctp' is really needed on this system [NETW-3200]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/NETW-3200/">https://cisofy.com/lynis/controls/NETW-3200/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Determine if protocol 'rds' is really needed on this system [NETW-3200]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/NETW-3200/">https://cisofy.com/lynis/controls/NETW-3200/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Determine if protocol 'tipc' is really needed on this system [NETW-3200]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/NETW-3200/">https://cisofy.com/lynis/controls/NETW-3200/</a></span>
+
+  <span class="ansi1 ansi33">*</span> You are advised to hide the mail_name (option: smtpd_banner) from your postfix configuration. Use postconf -e or change your main.cf file (/etc/postfix/main.cf) [MAIL-8818]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/MAIL-8818/">https://cisofy.com/lynis/controls/MAIL-8818/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Check iptables rules to see which rules are currently not used [FIRE-4513]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/FIRE-4513/">https://cisofy.com/lynis/controls/FIRE-4513/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">AllowTcpForwarding (set YES to NO)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">ClientAliveCountMax (set 3 to 2)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">Compression (set YES to NO)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">LogLevel (set INFO to VERBOSE)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">MaxAuthTries (set 6 to 3)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">MaxSessions (set 10 to 2)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">PermitRootLogin (set YES to (FORCED-COMMANDS-ONLY|NO|PROHIBIT-PASSWORD|WITHOUT-PASSWORD))</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">Port (set 22 to )</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">TCPKeepAlive (set YES to NO)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">X11Forwarding (set YES to NO)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider hardening SSH configuration [SSH-7408]
+    - Details  : <span class="ansi36">AllowAgentForwarding (set YES to NO)</span>
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/SSH-7408/">https://cisofy.com/lynis/controls/SSH-7408/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Enable logging to an external logging host for archiving purposes and additional protection [LOGG-2154]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/LOGG-2154/">https://cisofy.com/lynis/controls/LOGG-2154/</a></span>
+
+  <span class="ansi1 ansi33">*</span> If there are no xinetd services required, it is recommended that the daemon be removed [INSE-8100]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/INSE-8100/">https://cisofy.com/lynis/controls/INSE-8100/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Add a legal banner to /etc/issue, to warn unauthorized users [BANN-7126]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/BANN-7126/">https://cisofy.com/lynis/controls/BANN-7126/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Add legal banner to /etc/issue.net, to warn unauthorized users [BANN-7130]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/BANN-7130/">https://cisofy.com/lynis/controls/BANN-7130/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Enable process accounting [ACCT-9622]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/ACCT-9622/">https://cisofy.com/lynis/controls/ACCT-9622/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Enable sysstat to collect accounting (no results) [ACCT-9626]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/ACCT-9626/">https://cisofy.com/lynis/controls/ACCT-9626/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Audit daemon is enabled with an empty ruleset. Disable the daemon or define rules [ACCT-9630]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/ACCT-9630/">https://cisofy.com/lynis/controls/ACCT-9630/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Install a file integrity tool to monitor changes to critical and sensitive files [FINT-4350]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/FINT-4350/">https://cisofy.com/lynis/controls/FINT-4350/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Determine if automation tools are present for system management [TOOL-5002]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/TOOL-5002/">https://cisofy.com/lynis/controls/TOOL-5002/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Consider restricting file permissions [FILE-7524]
+    - Details  : <span class="ansi36">See screen output or log file</span>
+    - Solution : Use chmod to change file permissions
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/FILE-7524/">https://cisofy.com/lynis/controls/FILE-7524/</a></span>
+
+  <span class="ansi1 ansi33">*</span> One or more sysctl values differ from the scan profile and could be tweaked [KRNL-6000]
+    - Solution : Change sysctl value or disable test (skip-test=KRNL-6000:&lt;sysctl-key&gt;)
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/KRNL-6000/">https://cisofy.com/lynis/controls/KRNL-6000/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Harden compilers like restricting access to root user only [HRDN-7222]
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/HRDN-7222/">https://cisofy.com/lynis/controls/HRDN-7222/</a></span>
+
+  <span class="ansi1 ansi33">*</span> Harden the system by installing at least one malware scanner, to perform periodic file system scans [HRDN-7230]
+    - Solution : Install a tool like rkhunter, chkrootkit, OSSEC
+      <span class="ansi37"><a href="https://cisofy.com/lynis/controls/HRDN-7230/">https://cisofy.com/lynis/controls/HRDN-7230/</a></span>
+
+  <span class="ansi36">Follow-up</span>:
+  <span class="ansi1 ansi37">----------------------------</span>
+  <span class="ansi1 ansi37">-</span> Show details of a test (lynis show details TEST-ID)
+  <span class="ansi1 ansi37">-</span> Read security controls texts (<a
+                                href="https://cisofy.com)">https://cisofy.com)</a>
+  <span class="ansi1 ansi37">-</span> Use --upload to upload data to central system (Lynis Enterprise users)
+
+================================================================================
+
+  <span class="ansi1 ansi37">Lynis security scan details</span>:
+
+  <span class="ansi36">Hardening index</span> : <span class="ansi1 ansi37">65</span> [<span class="ansi1 ansi33">#############</span>       ]
+  <span class="ansi36">Tests performed</span> : <span class="ansi1 ansi37">251</span>
+  <span class="ansi36">Plugins enabled</span> : <span class="ansi1 ansi37">0</span>
+
+  <span class="ansi1 ansi37">Components</span>:
+  - Firewall               [<span class="ansi1 ansi32">V</span>]
+  - Malware scanner        [<span class="ansi1 ansi31">X</span>]
+
+  <span class="ansi1 ansi33">Scan mode</span>:
+  Normal [V]  Forensics [ ]  Integration [ ]  Pentest [ ]
+
+  <span class="ansi1 ansi33">Lynis modules</span>:
+  - Compliance status      [<span class="ansi1 ansi33">?</span>]
+  - Security audit         [<span class="ansi1 ansi32">V</span>]
+  - Vulnerability scan     [<span class="ansi1 ansi32">V</span>]
+
+================================================================================
+
+</pre>
+
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    <script type="text/javascript">
+
+        // 基于准备好的dom，初始化echarts实例
+        var myChart3 = echarts.init(document.getElementById('main3'));
+
+        // 指定图表的配置项和数据
+        var option3 = {
+            title: {
+                text: '脆弱性严重分布',
+                subtext: '',
+                x: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: "{a} <br/>{b} : {c} ({d}%)"
+            },
+            legend: {
+                orient: 'vertical',
+                x: 'left',
+                data: ['信息', '低级', '中级', '高级', '严重']
+            },
+            toolbox: {
+                show: true,
+                feature: {
+                    mark: {show: true},
+                    dataView: {show: true, readOnly: false},
+                    magicType: {
+                        show: true,
+                        type: ['pie', 'funnel'],
+                        option: {
+                            funnel: {
+                                x: '25%',
+                                width: '50%',
+                                funnelAlign: 'left',
+                                max: 1548
+                            }
+                        }
+                    },
+                    restore: {show: true},
+                    saveAsImage: {show: true}
+                }
+            },
+            calculable: true,
+            series: [
+                {
+                    name: '访问来源',
+                    type: 'pie',
+                    radius: '55%',
+                    center: ['50%', '60%'],
+                    data: [
+                        {value: {{all_xx}}, name: '信息'},
+                        {value: {{all_dj}}, name: '低级'},
+                        {value: {{all_zj}}, name: '中级'},
+                        {value: {{all_gj}}, name: '高级'},
+                        {value: {{all_yz}}, name: '严重'}
+                    ]
+                }
+            ]
+        };
+
+        // 使用刚指定的配置项和数据显示图表。
+        myChart3.setOption(option3);
+    </script>
+
+    </div>
+</main>
+
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

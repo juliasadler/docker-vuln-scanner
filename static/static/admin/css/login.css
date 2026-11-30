@@ -1,0 +1,53 @@
+body {
+  /* 背景渐变，现代化观感 */
+  background: linear-gradient(135deg, #e9f7f9 0%, #f7fbfc 100%);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+body .login {
+  width: 420px;
+  /* 自适应高度，覆盖到“点击注册”下方 */
+  min-height: 420px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #ffffff;
+  padding: 36px 36px 28px;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 22px;
+  color: #1DA9B9;
+  font-weight: 600;
+}
+
+/* 表单间距微调 */
+.login .form-group {
+  margin-bottom: 16px;
+}
+
+/* 主题按钮颜色与项目保持一致 */
+.btn-primary {
+  background-color: #1DA9B9;
+  border-color: #1DA9B9;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #1695a2;
+  border-color: #1695a2;
+}
+
+/* 链接按钮样式优化 */
+.btn.btn-link {
+  color: #1DA9B9;
+  text-decoration: none;
+}
+.btn.btn-link:hover {
+  color: #1695a2;
+  text-decoration: underline;
+}

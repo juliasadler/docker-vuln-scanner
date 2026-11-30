@@ -1,0 +1,286 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>JJUScan</title>
+    <link rel="icon" href="../static/static/favicon.ico">
+    <link rel="stylesheet" href="../static/static/bootstrap/css/bootstrap.min.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/index.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/main.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/html.css" >
+    <script src="../static/static/js/vue.min.js"></script>
+    <script src="../static/static/js/jquery-3.3.1.min.js" ></script>
+    <script src="../static/static/bootstrap/js/bootstrap.bundle.js" ></script>
+    <script src="../static/static/admin/js/script.js" ></script>
+    <script src="../static/static/js/mymin.js"></script>
+    <script>
+        $(function () {
+            let hrefArr = window.location.href.split('/');
+            let name = hrefArr[hrefArr.length-2];
+            $(".menu a[href='/"+name+"/']").addClass('active');
+        })
+    </script>
+    <style>
+        table,table tr th, table tr td { 
+            border:1px solid #ccc;
+        }
+        table{ 
+            width: 400px;
+            border-collapse: collapse;
+        }   
+        tr:hover{
+            background-color: #EEEBEA;
+        }
+        thead th {
+            position: sticky;
+            top:0;
+        }
+    </style>
+</head>
+<body>
+
+{% include 'head.html' %}
+
+    <main>
+        <header>
+            <a class="text-info font-weight-bold">日志管理</a>
+            <div class="dropdown float-right">
+                <button class="btn  btn-sm  dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <svg width="20" height="1em" viewBox="0 0 16 16" class="bi bi-emoji-smile-fill rounded-circle" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM7 6.5C7 7.328 6.552 8 6 8s-1-.672-1-1.5S5.448 5 6 5s1 .672 1 1.5zM4.285 9.567a.5.5 0 0 1 .683.183A3.498 3.498 0 0 0 8 11.5a3.498 3.498 0 0 0 3.032-1.75.5.5 0 1 1 .866.5A4.498 4.498 0 0 1 8 12.5a4.498 4.498 0 0 1-3.898-2.25.5.5 0 0 1 .183-.683zM10 8c.552 0 1-.672 1-1.5S10.552 5 10 5s-1 .672-1 1.5S9.448 8 10 8z"/>
+                    </svg>
+                    <!--可以使用图片,大小20,class='rounded-circle'-->
+                    {{ usname }}
+                </button>
+
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenu2">
+                    <a class="dropdown-item" href="#" id="passwdmodel" data-toggle="modal" data-target="#passwdModal" onclick="getname()">修改密码</a>
+                    <a class="dropdown-item" href="#" onclick="SessionLogout()">退出登录</a>
+                </div>
+            </div>
+        </header>
+
+        <div id="body">
+            
+
+<main>
+    <div class="main">
+        <div class="search">
+
+            <a id="loading" class=" font-weight-bold float-left"></a> 
+
+            <a class="btn btn-primary float-right" href="/logs/?logs_check=run" style="float: right; margin-right: 20px;" onclick="mySubmitIndexlog()"><i class="iconfont"></i>刷新日志</a>
+
+        </div>
+
+        <div class="table-box">
+
+            <!-- 筛选面板：可折叠，多选复选框 -->
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="font-weight-bold">筛选</span>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-toggle="collapse" data-target="#filterPanel" aria-expanded="true" aria-controls="filterPanel">展开/收起</button>
+                </div>
+                <div id="filterPanel" class="collapse show">
+                    <div class="card-body">
+                        <form method="get" action="/logs/">
+                            <div class="form-row">
+                                <!-- 地址 -->
+                                <div class="form-group col-md-6 col-lg-3">
+                                    <label class="small text-muted">IP地址(address)</label>
+                                    <div class="border rounded p-2" style="max-height: 180px; overflow:auto;">
+                                        {% for v in distincts.address %}
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="addr_{{ loop.index }}" name="address" value="{{ v }}" {% if v in filters_selected.address %}checked{% endif %}>
+                                            <label class="custom-control-label" for="addr_{{ loop.index }}">{{ v }}</label>
+                                        </div>
+                                        {% endfor %}
+                                        {% if not distincts.address %}
+                                        <small class="text-muted">暂无数据</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <!-- 类型 -->
+                                <div class="form-group col-md-6 col-lg-3">
+                                    <label class="small text-muted">类型(logslevel)</label>
+                                    <div class="border rounded p-2" style="max-height: 180px; overflow:auto;">
+                                        {% for v in distincts.logslevel %}
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="lvl_{{ loop.index }}" name="logslevel" value="{{ v }}" {% if v in filters_selected.logslevel %}checked{% endif %}>
+                                            <label class="custom-control-label" for="lvl_{{ loop.index }}">{{ v }}</label>
+                                        </div>
+                                        {% endfor %}
+                                        {% if not distincts.logslevel %}
+                                        <small class="text-muted">暂无数据</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <!-- 名称/来源 -->
+                                <div class="form-group col-md-6 col-lg-3">
+                                    <label class="small text-muted">名称/来源(logsname)</label>
+                                    <div class="border rounded p-2" style="max-height: 180px; overflow:auto;">
+                                        {% for v in distincts.logsname %}
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="name_{{ loop.index }}" name="logsname" value="{{ v }}" {% if v in filters_selected.logsname %}checked{% endif %}>
+                                            <label class="custom-control-label" for="name_{{ loop.index }}">{{ v }}</label>
+                                        </div>
+                                        {% endfor %}
+                                        {% if not distincts.logsname %}
+                                        <small class="text-muted">暂无数据</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <!-- 日期 -->
+                                <div class="form-group col-md-6 col-lg-3">
+                                    <label class="small text-muted">日期(logsdate)</label>
+                                    <div class="border rounded p-2" style="max-height: 180px; overflow:auto;">
+                                        {% for v in distincts.logsdate %}
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="date_{{ loop.index }}" name="logsdate" value="{{ v }}" {% if v in filters_selected.logsdate %}checked{% endif %}>
+                                            <label class="custom-control-label" for="date_{{ loop.index }}">{{ v }}</label>
+                                        </div>
+                                        {% endfor %}
+                                        {% if not distincts.logsdate %}
+                                        <small class="text-muted">暂无数据</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <a href="/logs/" class="btn btn-light mr-2">清空筛选</a>
+                                <button type="submit" class="btn btn-primary mr-2">应用筛选</button>
+                                <button type="submit" class="btn btn-success" formaction="/logs/export" formmethod="get">导出Excel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+
+            <form method="post" action="/logs/delete">
+                <!-- 保留当前筛选条件（删除当前筛选全部时使用）；删除所选同样随表单提交，后端会忽略这些字段 -->
+                {% for v in filters_selected.address %}
+                <input type="hidden" name="address" value="{{ v }}">
+                {% endfor %}
+                {% for v in filters_selected.logslevel %}
+                <input type="hidden" name="logslevel" value="{{ v }}">
+                {% endfor %}
+                {% for v in filters_selected.logsname %}
+                <input type="hidden" name="logsname" value="{{ v }}">
+                {% endfor %}
+                {% for v in filters_selected.logsdate %}
+                <input type="hidden" name="logsdate" value="{{ v }}">
+                {% endfor %}
+
+                <div class="row mb-2">
+    <div class="col-12 d-flex align-items-center">
+      <!-- 原有按钮：导出、删除等 -->
+      
+      <!-- 在按钮右侧展示当前筛选总数 -->
+      <div class="ml-auto text-muted small">
+        当前筛选结果：<span id="logs-total">{{ logs_count or 0 }}</span> 条
+      </div>
+    </div>
+  </div>
+
+                <div class="mb-2 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <button type="submit" name="mode" value="ids" class="btn btn-danger btn-sm mr-2" onclick="return confirm('确认删除所选日志？此操作不可恢复');">删除所选</button>
+                        <button type="submit" name="mode" value="filter" class="btn btn-outline-danger btn-sm mr-3" onclick="return confirm('确认删除当前筛选的全部日志？此操作不可恢复');">删除当前筛选全部</button>
+                        <span class="text-muted small">已选 <span id="selected-count">0</span> 条</span>
+                    </div>
+                    {% if request.args.get('deleted') %}
+                    <div class="alert alert-success py-1 px-2 mb-0">已删除 {{ request.args.get('deleted') }} 条</div>
+                    {% endif %}
+                </div>
+
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th scope="col" style="background-color: #1DA9B9; color:white; width: 40px;">
+                            <input type="checkbox" id="select-all">
+                        </th>
+                        <th scope="col" style="background-color: #1DA9B9; color:white;">IP地址</th>
+                        <th scope="col" style="background-color: #1DA9B9; color:white;">日期</th>
+                        <th scope="col" style="background-color: #1DA9B9; color:white;">时间</th>
+                        <th scope="col" style="background-color: #1DA9B9; color:white;">类型</th>
+                        <th scope="col" style="background-color: #1DA9B9; color:white;">内容</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    {% if db_all %}
+
+                    {% for i in db_all %}
+                    <tr>
+                        <td><input type="checkbox" class="row-check" name="ids" value="{{ i._id }}"></td>
+                        <td>{{ i.address }}</td>
+                        <td>{{ i.logsdate }}</td>
+                        <td>{{ i.logstime }}</td>
+                        <td>{{ i.logslevel }}</td>
+                        <td>{{ i.logsinfo }}</td>
+                    </tr>
+                    {% endfor %}
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" style="text-align: center;">暂无内容</td>
+                    </tr>
+
+                    {% endif %}
+
+                    </tbody>
+                </table>
+            </form>
+            <script>
+  // 全选/取消全选
+  (function() {
+    var selectAll = document.getElementById('select-all');
+    if (!selectAll) return;
+
+    function updateSelectedCount() {
+      var n = document.querySelectorAll('input[name="ids"]:checked').length;
+      var span = document.getElementById('selected-count');
+      if (span) span.textContent = n;
+    }
+
+    selectAll.addEventListener('change', function() {
+      var checks = document.querySelectorAll('input[name="ids"]');
+      for (var i = 0; i < checks.length; i++) {
+        checks[i].checked = selectAll.checked;
+      }
+      updateSelectedCount();
+    });
+
+    // 单行复选框变更时，同步“已选”数量与全选状态
+    var rows = document.querySelectorAll('input[name="ids"]');
+    for (var j = 0; j < rows.length; j++) {
+      rows[j].addEventListener('change', function() {
+        var all = document.querySelectorAll('input[name="ids"]').length;
+        var sel = document.querySelectorAll('input[name="ids"]:checked').length;
+        if (selectAll) selectAll.checked = (all > 0 && sel === all);
+        updateSelectedCount();
+      });
+    }
+
+    // 页面初始计算一次
+    updateSelectedCount();
+  })();
+</script>
+        </div>
+
+    </div>
+</main>
+
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

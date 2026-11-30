@@ -1,0 +1,25 @@
+[General]
+logs_check_limit = 15
+
+[Email]
+mail_server = smtp.example.com
+mail_port = 465
+mail_use_ssl = True
+mail_username = your-email@example.com
+mail_password = change-me
+mail_default_sender = your-email@example.com
+mail_default_receivers = your-email@example.com
+
+[Gvm]
+ssh_hostname = 127.0.0.1
+ssh_port = 22
+ssh_username = root
+ssh_password = change-me
+
+[PortScan]
+auto_enabled = 0
+interval_seconds = 300
+
+[InfoScan]
+auto_enabled = 0
+interval_seconds = 300

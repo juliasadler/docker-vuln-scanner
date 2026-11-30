@@ -1,0 +1,228 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>JJUScan</title>
+    <link rel="icon" href="../static/static/favicon.ico">
+    <link rel="stylesheet" href="../static/static/bootstrap/css/bootstrap.min.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/index.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/main.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/html.css" >
+    <script src="../static/static/js/vue.min.js"></script>
+    <script src="../static/static/js/jquery-3.3.1.min.js" ></script>
+    <script src="../static/static/bootstrap/js/bootstrap.bundle.js" ></script>
+    <script src="../static/static/admin/js/script.js" ></script>
+    <script src="../static/static/js/mymin.js"></script>
+    <script>
+        $(function () {
+            let hrefArr = window.location.href.split('/');
+            let name = hrefArr[hrefArr.length-2];
+            $(".menu a[href='/"+name+"/']").addClass('active');
+        })
+    </script>
+    <style>
+        table,table tr th, table tr td { 
+            border:1px solid #ccc;
+        }
+        table{ 
+            width: 400px;
+            border-collapse: collapse;
+        }   
+        tr:hover{
+            background-color: #EEEBEA;
+        }
+    </style>
+</head>
+<body>
+
+
+<!-- 新增告警邮箱模态框 -->
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">新增告警邮箱</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+            <label>邮箱地址</label>
+            <input type="text" class="form-control form-control-lg" id="alarmemail" name="alarmemail">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="addsave" name="addsave" onclick="addalarmemail()">保存提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除告警邮箱模态框 -->
+<div class="modal fade" id="delModal" tabindex="-1" role="dialog" aria-labelledby="delModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="delModalLabel">删除告警邮箱</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">是否确认删除此邮箱： <label name="delname" id="delname"></label></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="delsave" name="delsave" onclick="delalarmemail()">确认</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include 'head.html' %}
+
+    <main>
+        <header>
+            <a class="text-info font-weight-bold">告警设置</a>
+            <div class="dropdown float-right">
+                <button class="btn  btn-sm  dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <svg width="20" height="1em" viewBox="0 0 16 16" class="bi bi-emoji-smile-fill rounded-circle" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM7 6.5C7 7.328 6.552 8 6 8s-1-.672-1-1.5S5.448 5 6 5s1 .672 1 1.5zM4.285 9.567a.5.5 0 0 1 .683.183A3.498 3.498 0 0 0 8 11.5a3.498 3.498 0 0 0 3.032-1.75.5.5 0 1 1 .866.5A4.498 4.498 0 0 1 8 12.5a4.498 4.498 0 0 1-3.898-2.25.5.5 0 0 1 .183-.683zM10 8c.552 0 1-.672 1-1.5S10.552 5 10 5s-1 .672-1 1.5S9.448 8 10 8z"/>
+                    </svg>
+                    <!--可以使用图片,大小20,class='rounded-circle'-->
+                    {{ usname }}
+                </button>
+
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenu2">
+                    <a class="dropdown-item" href="#" id="passwdmodel" data-toggle="modal" data-target="#passwdModal" onclick="getname()">修改密码</a>
+                    <a class="dropdown-item" href="#" onclick="SessionLogout()">退出登录</a>
+                </div>
+            </div>
+        </header>
+
+        <div id="body">
+            
+
+<main>
+    <div class="main">
+        <div class="search">
+            
+            <a id="loading" class=" font-weight-bold float-left"></a>
+
+            <a class="btn btn-primary float-right" href="#" onClick="document.location.reload()" id="load"><i class="iconfont"></i>立即刷新</a>
+
+            <a class="btn btn-primary float-right" href="#" style="float: right; margin-right: 20px;" id="openmodel" data-toggle="modal" data-target="#exampleModal"><i class="iconfont"></i>新增告警邮箱</a>
+
+        </div>
+
+        <div class="table-box">
+            <table class="table">
+                <thead>
+                <tr id="filed">
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">ID</th>
+                    <th id="usemail" scope="col" style="background-color: #1DA9B9; color:white;">告警邮箱</th>
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">创建时间</th>
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">是否启用</th>
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">操作</th>
+                </tr>
+                </thead>
+                <tbody> 
+
+                {% if db_all %}
+
+                {% for i in db_all %}
+                <tr>
+                    <td>{{ i.pid }}</td>
+                    <td>{{ i.email }}</td>
+                    <td>{{ i.addtime }}</td>
+                    <td>{{ i.status }}</td>
+                    <td>
+                        {% if '启用' in i.status %}
+                        <a id="updatemodel" data-toggle="modal"  onclick="currtdemailoff(this,'usemail')" href="#">禁用</a> | <a class="del" id="delmodel" data-toggle="modal" data-target="#delModal"  onclick="currtdemail(this,'usemail')" href="#">删除</a> | <a id="sendmail" onclick="sendtestemail(this,'usemail')" href="#">发送测试邮件</a>
+                        {% else %}
+                        <a id="updatemodel" data-toggle="modal"  onclick="currtdemailon(this,'usemail')" href="#">启用</a> | <a class="del" id="delmodel" data-toggle="modal" data-target="#delModal"  onclick="currtdemail(this,'usemail')" href="#">删除</a> | <a id="sendmail" onclick="sendtestemail(this,'usemail')" href="#">发送测试邮件</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" style="text-align: center;">暂无内容</td>
+                </tr>   
+
+                {% endif %}
+                
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white font-weight-bold">
+                资源负载告警阈值设置
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    当 CPU/内存/硬盘 指标超过以下阈值时，巡检将触发“设备资源负载过高”邮件告警。
+                </p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="cpu_load">CPU 5分钟平均负载上限</label>
+                            <div class="input-group">
+                                <input type="number" step="0.1" min="0.1" class="form-control" id="cpu_load" value="{{ threshold.cpu_load if threshold and threshold.cpu_load is not none else 2.0 }}">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">Load</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="mem_usage">内存使用率上限</label>
+                            <div class="input-group">
+                                <input type="number" step="0.1" min="1" max="100" class="form-control" id="mem_usage" value="{{ threshold.mem_usage if threshold and threshold.mem_usage is not none else 80.0 }}">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="disk_usage">硬盘使用率上限</label>
+                            <div class="input-group">
+                                <input type="number" step="0.1" min="1" max="100" class="form-control" id="disk_usage" value="{{ threshold.disk_usage if threshold and threshold.disk_usage is not none else 80.0 }}">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-secondary">
+                        最后更新：{{ threshold.updated_at or '未设置' }}，操作者：{{ threshold.updated_by or '-' }}
+                    </small>
+                    <button class="btn btn-success" onclick="setAlarmThreshold()">保存阈值</button>
+                </div>
+            </div>
+        </div>
+
+</main>
+
+        </div>
+    </main>
+</div>
+
+</table>
+
+</body>
+</html>

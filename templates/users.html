@@ -1,0 +1,274 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>JJUScan</title>
+    <link rel="icon" href="../static/static/favicon.ico">
+    <link rel="stylesheet" href="../static/static/bootstrap/css/bootstrap.min.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/index.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/main.css" >
+    <link rel="stylesheet" href="../static/static/admin/css/html.css" >
+    <script src="../static/static/js/vue.min.js"></script>
+    <script src="../static/static/js/jquery-3.3.1.min.js" ></script>
+    <script src="../static/static/bootstrap/js/bootstrap.bundle.js" ></script>
+    <script src="../static/static/admin/js/script.js" ></script>
+    <script src="../static/static/js/mymin.js"></script>
+    <script>
+        // 打开分配权限弹窗
+        function openPerm(el){
+            var tr = $(el).closest('tr');
+            var username = tr.find('td').eq(1).text();
+            var permsStr = tr.attr('data-perms') || '';
+            var curr = permsStr ? permsStr.split(',') : [];
+            $('#perm_username').text(username);
+            // 复位
+            $("#permForm input[type='checkbox']").prop('checked', false);
+            // 勾选已有
+            curr.forEach(function(p){
+                $("#permForm input[value='"+p+"']").prop('checked', true);
+            });
+            $('#permModal').modal('show');
+        }
+
+        // 提交权限
+        function savePerm(){
+            var username = $('#perm_username').text();
+            var perms = [];
+            $("#permForm input[type='checkbox']:checked").each(function(){
+                perms.push($(this).val());
+            });
+            $.post('/users/perm/', {username: username, perms: perms}, function(res){
+                alert(res);
+                // 更新当前行缓存的data-perms
+                $("tbody tr").each(function(){
+                    if($(this).find('td').eq(1).text() === username){
+                        $(this).attr('data-perms', perms.join(','));
+                    }
+                });
+                $('#permModal').modal('hide');
+            }).fail(function(xhr){
+                alert(xhr.responseText || '提交失败');
+            });
+        }
+    </script>
+    <script>
+        $(function () {
+            let hrefArr = window.location.href.split('/');
+            let name = hrefArr[hrefArr.length-2];
+            $(".menu a[href='/"+name+"/']").addClass('active');
+        })
+    </script>
+    <style>
+        table,table tr th, table tr td { 
+            border:1px solid #ccc;
+        }
+        table{ 
+            width: 400px;
+            border-collapse: collapse;
+        }   
+        tr:hover{
+            background-color: #EEEBEA;
+        }
+    </style>
+</head>
+<body>
+
+
+<!-- 新增用户模态框 -->
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">新增用户</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+            <label>登录账号（请勿输入特殊字符）</label>
+            <input type="text" class="form-control form-control-lg" id="username" name="username">
+        </div>
+        <div class="form-group">
+            <label>登录密码（≥8位，含大写/小写/数字/特殊符号）</label>
+            <input type="password" class="form-control form-control-lg" id="password" name="password">
+        </div>
+        <div class="form-group">
+            <label>用户名称</label>
+            <input type="text" class="form-control form-control-lg" id="uname" name="uname">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="addsave" name="addsave" onclick="addusers()">保存提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除用户模态框 -->
+<div class="modal fade" id="delModal" tabindex="-1" role="dialog" aria-labelledby="delModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="delModalLabel">删除用户</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">是否确认删除此账号: <label name="usid" id="usid"></label></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="delsave" name="delsave" onclick="delusers()">确认提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 分配权限模态框 -->
+<div class="modal fade" id="permModal" tabindex="-1" role="dialog" aria-labelledby="permModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="permModalLabel">分配权限 - <span id="perm_username"></span></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="permForm">
+            <div class="form-row">
+                <div class="col-6"><label><input type="checkbox" value="info"> 设备管理</label></div>
+                <div class="col-6"><label><input type="checkbox" value="port"> 端口扫描</label></div>
+                <div class="col-6"><label><input type="checkbox" value="gvm"> 设备漏洞扫描</label></div>
+                <div class="col-6"><label><input type="checkbox" value="webscan"> WEB漏洞扫描</label></div>
+                <div class="col-6"><label><input type="checkbox" value="domain"> 域名解析</label></div>
+                <div class="col-6"><label><input type="checkbox" value="dirsearch"> 目录查找</label></div>
+                <div class="col-6"><label><input type="checkbox" value="middleware"> 中间件扫描</label></div>
+                <div class="col-6"><label><input type="checkbox" value="alarm"> 告警管理</label></div>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" onclick="savePerm()">保存提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 修改用户模态框 -->
+<div class="modal fade" id="updateModal" tabindex="-1" role="dialog" aria-labelledby="updateModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateModalLabel">修改用户</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+            <label>登录账号： <label name="ussid" id="ussid"></label></label>
+        </div>
+        <div class="form-group">
+            <label>用户名称</label>
+            <input type="text" class="form-control form-control-lg" id="uuname" name="uuname">
+        </div>
+        <div class="form-group">
+            <label>旧登录密码</label>
+            <input type="password" class="form-control form-control-lg" id="oldpassword" name="oldpassword">
+        </div>
+        <div class="form-group">
+            <label>新登录密码（≥8位，含大写/小写/数字/特殊符号）</label>
+            <input type="password" class="form-control form-control-lg" id="newpassword" name="newpassword">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" id="updatesave" name="updatesave" onclick="updateusers()">确认提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include 'head.html' %}
+
+    <main>
+        <header>
+            <a class="text-info font-weight-bold">用户管理</a>
+            <div class="dropdown float-right">
+                <button class="btn  btn-sm  dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <svg width="20" height="1em" viewBox="0 0 16 16" class="bi bi-emoji-smile-fill rounded-circle" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM7 6.5C7 7.328 6.552 8 6 8s-1-.672-1-1.5S5.448 5 6 5s1 .672 1 1.5zM4.285 9.567a.5.5 0 0 1 .683.183A3.498 3.498 0 0 0 8 11.5a3.498 3.498 0 0 0 3.032-1.75.5.5 0 1 1 .866.5A4.498 4.498 0 0 1 8 12.5a4.498 4.498 0 0 1-3.898-2.25.5.5 0 0 1 .183-.683zM10 8c.552 0 1-.672 1-1.5S10.552 5 10 5s-1 .672-1 1.5S9.448 8 10 8z"/>
+                    </svg>
+                    <!--可以使用图片,大小20,class='rounded-circle'-->
+                    {{ usname }}
+                </button>
+
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenu2">
+                    <a class="dropdown-item" href="#" id="passwdmodel" data-toggle="modal" data-target="#passwdModal" onclick="getname()">修改密码</a>
+                    <a class="dropdown-item" href="#" onclick="SessionLogout()">退出登录</a>
+                </div>
+            </div>
+        </header>
+
+        <div id="body">
+            
+
+<main>
+    <div class="main">
+        <div class="search">
+
+            <a class="btn btn-primary float-right" href="#" onClick="document.location.reload()" id="load"><i class="iconfont"></i>立即刷新</a>
+
+            <a class="btn btn-primary float-right" href="#" style="float: right; margin-right: 20px;" id="openmodel" data-toggle="modal" data-target="#exampleModal"><i class="iconfont"></i>新增用户</a>
+
+        </div>
+
+        <div class="table-box">
+            <table class="table">
+                <thead>
+                <tr id="filed">
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">ID</th>
+                    <th id="usname" scope="col" style="background-color: #1DA9B9; color:white;">登录名称</th>
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">用户名称</th>
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">用户角色</th>
+                    <th scope="col" style="background-color: #1DA9B9; color:white;">操作</th>
+                </tr>
+                </thead>
+                <tbody> 
+
+
+                {% for i in db_all %}
+                <tr data-perms="{{ (i.perms or []) | join(',') if i.perms is defined else '' }}">
+                    <td>{{ i.pid }}</td>
+                    <td>{{ i.username }}</td>
+                    <td>{{ i.name }}</td>
+                    <td>{{ i.role }}</td>
+                    <td>
+                        <a id="updatemodel" data-toggle="modal" data-target="#updateModal"  onclick="currtdupdate(this,'usname')" href="#">修改</a> | 
+                        <a class="del" id="delmodel" data-toggle="modal" data-target="#delModal"  onclick="currtd(this,'usname')" href="#">删除</a> |
+                        {% if i.role != '管理员' %}
+                        <a class="perm" href="#" onclick="openPerm(this)">分配权限</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}                            
+
+                </tbody>
+            </table>
+        </div>
+
+</main>
+
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

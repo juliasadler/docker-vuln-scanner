@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE / editor
+.idea/
+.cursor*/
+.vscode/
+*.iml
+
+# Secrets & local config (never commit real values)
+.env
+config/config.ini
+*.key
+*.pem
+
+# Runtime data
+logs/*.log
+dumpfiles/
+MongoDB_E/
+static/file/
+dirsearch/reports/
+*.db
+*.sqlite3
+
+# Generated reports
+*_report.pdf
+*_report.docx
+*_report.txt
+*_fix.md
+
+# OS / misc
+.DS_Store
+*.lnk
+
+# Runtime state
+logs/messages
+**/pending_devices.json

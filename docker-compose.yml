@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      MONGODB_HOST: mongo
+      MONGODB_USER: ${MONGODB_USER:-}
+      MONGODB_PASSWORD: ${MONGODB_PASSWORD:-}
+      AWVS_URL: ${AWVS_URL:-https://127.0.0.1:3443}
+      AWVS_API_KEY: ${AWVS_API_KEY:-}
+      GVM_USERNAME: ${GVM_USERNAME:-admin}
+      GVM_PASSWORD: ${GVM_PASSWORD:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-your-email@example.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_RECEIVERS: ${MAIL_RECEIVERS:-your-email@example.com}
+    volumes:
+      - ./config/config.ini:/app/config/config.ini:ro
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:4.4
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
